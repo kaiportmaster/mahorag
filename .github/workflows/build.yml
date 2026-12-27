@@ -21,13 +21,13 @@ jobs:
           echo "DIR=$(dirname "$f")" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: zulu
           java-version: |
             8
             17
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.5'
+                    gradle-version: '8.14.3'
       - run: gradle build --stacktrace
         working-directory: ${{ env.DIR }}
       - uses: actions/upload-artifact@v4
