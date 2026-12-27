@@ -5,6 +5,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Find project
+        run: |
+          if ! find . -name settings.gradle | grep -q .; then
+            for z in *.zip; do
+              if [ -e "$z" ]; then unzip -o "$z"; fi
+            done
+          fi
+          f=$(find . -name settings.gradle | head -n 1)
+          if [ -z "$f" ]; then
+            echo "settings.gradle not found. Files in the repository:"
+            find . -type f -not -path './.git/*'
+            exit 1
+          fi
+          echo "DIR=$(dirname "$f")" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -15,7 +29,8 @@ jobs:
         with:
           gradle-version: '8.5'
       - run: gradle build --stacktrace
+        working-directory: ${{ env.DIR }}
       - uses: actions/upload-artifact@v4
         with:
           name: mahoraga-jar
-          path: build/libs/*.jar
+          path: ${{ env.DIR }}/build/libs/*.jar
